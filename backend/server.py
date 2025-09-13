@@ -399,6 +399,21 @@ async def submit_quiz(
         "message": "Quiz completed successfully! You are now verified for this skill." if passed else "Quiz completed. Try again to get verified."
     }
 
+@api_router.get("/auth/profile")
+async def get_user_profile(current_user: User = Depends(get_current_user)):
+    if current_user.user_type == UserType.WORKER:
+        worker = await db.workers.find_one({"user_id": current_user.id})
+        if worker:
+            return {**Worker(**worker).dict(), "user": current_user.dict()}
+        else:
+            return {"user": current_user.dict(), "worker_profile": None}
+    else:
+        customer = await db.customers.find_one({"user_id": current_user.id})
+        if customer:
+            return {**Customer(**customer).dict(), "user": current_user.dict()}
+        else:
+            return {"user": current_user.dict(), "customer_profile": None}
+
 @api_router.get("/skills")
 async def get_skills():
     return {"skills": [skill.value for skill in SkillType]}
