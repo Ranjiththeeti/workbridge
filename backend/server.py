@@ -189,6 +189,30 @@ async def init_quiz_questions():
             options_te=["1 కోట్", "2 కోట్లు", "3 కోట్లు", "4 కోట్లు"],
             correct_answer=1
         ),
+        QuizQuestion(
+            skill=SkillType.PAINTING,
+            question_en="What tool is best for painting walls evenly?",
+            question_te="గోడలను సమానంగా పెయింట్ చేయడానికి ఏ టూల్ ఉత్తమం?",
+            options_en=["Brush only", "Roller", "Spray gun", "Sponge"],
+            options_te=["బ్రష్ మాత్రమే", "రోలర్", "స్ప్రే గన్", "స్పంజ్"],
+            correct_answer=1
+        ),
+        QuizQuestion(
+            skill=SkillType.PAINTING,
+            question_en="What should you do before applying paint to a wall?",
+            question_te="గోడకు పెయింట్ వేసే ముందు ఏమి చేయాలి?",
+            options_en=["Paint directly", "Clean and sand", "Apply water", "Use thick paint"],
+            options_te=["నేరుగా పెయింట్ చేయండి", "శుభ్రం చేసి ఇసుక రాయండి", "నీరు వేయండి", "మందపాటి పెయింట్ వాడండి"],
+            correct_answer=1
+        ),
+        QuizQuestion(
+            skill=SkillType.PAINTING,
+            question_en="Which paint finish is best for high-traffic areas?",
+            question_te="ఎక్కువ రాకపోకలు ఉన్న ప్రాంతాలకు ఏ పెయింట్ ఫినిష్ ఉత్తమం?",
+            options_en=["Flat/Matte", "Semi-gloss", "High-gloss", "Textured"],
+            options_te=["ఫ్లాట్/మాట్", "సెమీ-గ్లాస్", "హై-గ్లాస్", "టెక్చర్డ్"],
+            correct_answer=1
+        ),
         # Plumbing questions
         QuizQuestion(
             skill=SkillType.PLUMBING,
@@ -204,6 +228,30 @@ async def init_quiz_questions():
             question_te="కొట్టే కుళాయిని బాగు చేసేటప్పుడు మొదట ఏమి చేయాలి?",
             options_en=["Replace the faucet", "Turn off water supply", "Apply sealant", "Call a professional"],
             options_te=["కుళాయిని మార్చాలి", "నీటి సరఫరాను ఆపాలి", "సీలెంట్ వేయాలి", "నిపుణుడిని పిలవాలి"],
+            correct_answer=1
+        ),
+        QuizQuestion(
+            skill=SkillType.PLUMBING,
+            question_en="What type of pipe is commonly used for water supply?",
+            question_te="నీటి సరఫరా కోసం సాధారణంగా ఏ రకమైన పైప్ వాడతారు?",
+            options_en=["PVC pipe", "Copper pipe", "Iron pipe", "All of the above"],
+            options_te=["PVC పైప్", "రాగి పైప్", "ఇనుప పైప్", "పైవన్నీ"],
+            correct_answer=3
+        ),
+        QuizQuestion(
+            skill=SkillType.PLUMBING,
+            question_en="What causes most toilet blockages?",
+            question_te="చాలా టాయిలెట్ బ్లాకేజీలకు కారణం ఏమిటి?",
+            options_en=["Too much water", "Foreign objects", "Old toilet", "High pressure"],
+            options_te=["ఎక్కువ నీరు", "అన్య వస్తువులు", "పాత టాయిలెట్", "అధిక ఒత్తిడి"],
+            correct_answer=1
+        ),
+        QuizQuestion(
+            skill=SkillType.PLUMBING,
+            question_en="How often should you check for leaks in plumbing?",
+            question_te="ప్లంబింగ్‌లో లీకేజీల కోసం ఎంత తరచుగా తనిఖీ చేయాలి?",
+            options_en=["Once a year", "Monthly", "Weekly", "Daily"],
+            options_te=["సంవత్సరానికి ఒకసారి", "నెలవారీ", "వారానికి ఒకసారి", "ప్రతిరోజు"],
             correct_answer=1
         ),
         # Cleaning questions
@@ -223,6 +271,30 @@ async def init_quiz_questions():
             options_te=["నెలకొకసారి", "వారానికి ఒకసారి", "ప్రతిరోజు", "సంవత్సరానికి ఒకసారి"],
             correct_answer=1
         ),
+        QuizQuestion(
+            skill=SkillType.CLEANING,
+            question_en="What is the best way to clean glass surfaces?",
+            question_te="గాజు ఉపరితలాలను శుభ్రం చేయడానికి ఉత్తమ మార్గం ఏమిటి?",
+            options_en=["Paper towels", "Microfiber cloth", "Cotton cloth", "Newspaper"],
+            options_te=["పేపర్ టవల్స్", "మైక్రోఫైబర్ క్లాత్", "కాటన్ క్లాత్", "వార్తాపత్రిక"],
+            correct_answer=1
+        ),
+        QuizQuestion(
+            skill=SkillType.CLEANING,
+            question_en="What should you use to disinfect surfaces?",
+            question_te="ఉపరితలాలను డిసిన్‌ఫెక్ట్ చేయడానికి ఏమి వాడాలి?",
+            options_en=["Plain water", "Alcohol-based cleaner", "Soap water", "Oil"],
+            options_te=["సాధారణ నీరు", "ఆల్కహాల్ ఆధారిత క్లీనర్", "సబ్బు నీరు", "నూనె"],
+            correct_answer=1
+        ),
+        QuizQuestion(
+            skill=SkillType.CLEANING,
+            question_en="Which direction should you clean floors?",
+            question_te="అంతస్తులను ఏ దిశలో శుభ్రం చేయాలి?",
+            options_en=["Circular motions", "Back and forth", "One direction", "Random"],
+            options_te=["వృత్తాకార కదలికలు", "ముందుకు వెనుకకు", "ఒక దిశలో", "యాదృచ్ఛికంగా"],
+            correct_answer=2
+        ),
         # Tutoring questions
         QuizQuestion(
             skill=SkillType.TUTORING,
@@ -238,6 +310,30 @@ async def init_quiz_questions():
             question_te="దృష్టి పెట్టని విద్యార్థిని ఎలా హ్యాండిల్ చేయాలి?",
             options_en=["Ignore them", "Engage them with questions", "Send them away", "Get angry"],
             options_te=["వారిని పట్టించుకోవద్దు", "ప్రశ్నలతో వారిని నిమగ్నం చేయండి", "వారిని దూరంగా పంపండి", "కోపం తెచ్చుకోండి"],
+            correct_answer=1
+        ),
+        QuizQuestion(
+            skill=SkillType.TUTORING,
+            question_en="What is the ideal duration for a tutoring session?",
+            question_te="ట్యూటరింగ్ సెషన్ కోసం ఆదర్శ వ్యవధి ఎంత?",
+            options_en=["30 minutes", "1 hour", "2 hours", "3 hours"],
+            options_te=["30 నిమిషాలు", "1 గంట", "2 గంటలు", "3 గంటలు"],
+            correct_answer=1
+        ),
+        QuizQuestion(
+            skill=SkillType.TUTORING,
+            question_en="How do you know if a student understands the lesson?",
+            question_te="విద్యార్థి పాఠాన్ని అర్థం చేసుకున్నాడో లేదో ఎలా తెలుసుకోవాలి?",
+            options_en=["They stay quiet", "They ask questions", "They look sleepy", "They take notes"],
+            options_te=["వారు మౌనంగా ఉంటారు", "వారు ప్రశ్నలు అడుగుతారు", "వారు నిద్రలేకుండా కనిపిస్తారు", "వారు నోట్స్ తీసుకుంటారు"],
+            correct_answer=1
+        ),
+        QuizQuestion(
+            skill=SkillType.TUTORING,
+            question_en="What should you do at the end of each tutoring session?",
+            question_te="ప్రతి ట్యూటరింగ్ సెషన్ చివరిలో ఏమి చేయాలి?",
+            options_en=["Leave immediately", "Review what was learned", "Give homework", "Collect payment"],
+            options_te=["వెంటనే వెళ్లిపోవాలి", "నేర్చుకున్నది పునరావలోకనం చేయాలి", "హోంవర్క్ ఇవ్వాలి", "చెల్లింపు వసూలు చేయాలి"],
             correct_answer=1
         )
     ]
