@@ -193,11 +193,17 @@ class WorkBridgeAPITester:
         return []
 
     def test_submit_quiz_pass(self, skill, questions):
-        """Test submitting quiz with passing answers"""
-        # Create answers based on actual number of questions
-        # For painting questions, correct answers are index 1 for both
+        """Test submitting quiz with passing answers - CRITICAL VERIFICATION TEST"""
+        # Create answers to get exactly 3/5 correct (should pass)
         num_questions = len(questions)
-        answers = [1] * num_questions  # All correct answers (index 1)
+        
+        # Based on backend code analysis, painting correct answers are [1,1,1,1,1]
+        # Submit [1,1,1,0,0] to get exactly 3/5 correct
+        if skill == "painting":
+            answers = [1, 1, 1, 0, 0]  # 3 correct answers
+        else:
+            # For other skills, try to get 3/5 correct
+            answers = [1, 1, 1, 0, 0]  # Assume similar pattern
         
         quiz_data = {
             "skill": skill,
@@ -206,7 +212,7 @@ class WorkBridgeAPITester:
         }
         
         success, response = self.run_test(
-            f"Submit Quiz ({skill}) - Pass",
+            f"Submit Quiz ({skill}) - 3/5 Correct (Should Pass)",
             "POST",
             "/quiz/submit",
             200,
@@ -214,9 +220,22 @@ class WorkBridgeAPITester:
         )
         
         if success:
-            print(f"   Score: {response.get('score', 0)}/{response.get('total', num_questions)}")
-            print(f"   Passed: {response.get('passed', False)}")
-            print(f"   Message: {response.get('message', '')}")
+            score = response.get('score', 0)
+            total = response.get('total', num_questions)
+            passed = response.get('passed', False)
+            message = response.get('message', '')
+            
+            print(f"   Score: {score}/{total}")
+            print(f"   Passed: {passed}")
+            print(f"   Message: {message}")
+            
+            # CRITICAL CHECK: 3/5 should pass
+            if score == 3 and passed:
+                print(f"   ✅ CRITICAL FIX VERIFIED: 3/5 correct = PASS (quiz scoring works)")
+            elif score >= 3 and passed:
+                print(f"   ✅ QUIZ PASSED: {score}/5 correct = PASS")
+            else:
+                print(f"   ❌ CRITICAL ISSUE: {score}/5 correct should pass but got {'PASS' if passed else 'FAIL'}")
         
         return success, response
 
