@@ -261,7 +261,11 @@ const AuthPage = () => {
           user_type: userType
         });
         
-        login(response.data.access_token, { ...formData, user_type: userType });
+        const userData = { 
+          ...formData, 
+          user_type: userType
+        };
+        login(response.data.access_token, userData);
         
         toast({
           title: "Success!",
