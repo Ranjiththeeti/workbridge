@@ -243,9 +243,13 @@ const AuthPage = () => {
           password: formData.password
         });
         
-        // Get user profile after login
-        const profileResponse = await apiCall('get', '/auth/profile');
-        login(response.data.access_token, profileResponse.data);
+        // Store token and basic user data
+        const userData = { 
+          email: formData.email, 
+          user_type: userType,
+          name: formData.name || formData.email.split('@')[0]
+        };
+        login(response.data.access_token, userData);
         
         toast({
           title: "Success!",
