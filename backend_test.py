@@ -98,14 +98,14 @@ class WorkBridgeAPITester:
         return None
 
     def test_worker_login(self, email, password):
-        """Test worker login"""
+        """Test worker login - CRITICAL FIX VERIFICATION"""
         login_data = {
             "email": email,
             "password": password
         }
         
         success, response = self.run_test(
-            "Worker Login",
+            "Worker Login - CRITICAL FIX TEST",
             "POST",
             "/auth/login",
             200,
@@ -114,9 +114,12 @@ class WorkBridgeAPITester:
         
         if success and 'access_token' in response:
             self.token = response['access_token']
-            print(f"   Login successful, token: {self.token[:20]}...")
+            print(f"   ✅ CRITICAL FIX VERIFIED: Login successful, token: {self.token[:20]}...")
+            print(f"   ✅ Frontend authentication should now work properly")
             return True
-        return False
+        else:
+            print(f"   ❌ CRITICAL FIX FAILED: Login unsuccessful")
+            return False
 
     def test_create_worker_profile(self, skills):
         """Test creating worker profile"""
