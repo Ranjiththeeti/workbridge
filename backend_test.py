@@ -295,10 +295,10 @@ def main():
         print("❌ Quiz questions not available, stopping quiz tests")
     else:
         # Test quiz submission - pass
-        tester.test_submit_quiz_pass(test_skill)
+        tester.test_submit_quiz_pass(test_skill, english_questions)
         
         # Test quiz submission - fail
-        tester.test_submit_quiz_fail(test_skill)
+        tester.test_submit_quiz_fail(test_skill, telugu_questions)
     
     # Test 7: Error handling
     tester.test_invalid_endpoints()
