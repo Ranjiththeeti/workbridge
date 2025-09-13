@@ -184,13 +184,16 @@ class WorkBridgeAPITester:
             return questions
         return []
 
-    def test_submit_quiz_pass(self, skill):
-        """Test submitting quiz with passing answers (3/5 correct)"""
-        # Get correct answers by analyzing the quiz structure
-        # For testing, we'll submit answers that should pass
+    def test_submit_quiz_pass(self, skill, questions):
+        """Test submitting quiz with passing answers"""
+        # Create answers based on actual number of questions
+        # For painting questions, correct answers are index 1 for both
+        num_questions = len(questions)
+        answers = [1] * num_questions  # All correct answers (index 1)
+        
         quiz_data = {
             "skill": skill,
-            "answers": [1, 1, 1, 0, 0],  # First 3 correct (index 1), last 2 wrong
+            "answers": answers,
             "language": "english"
         }
         
@@ -203,17 +206,21 @@ class WorkBridgeAPITester:
         )
         
         if success:
-            print(f"   Score: {response.get('score', 0)}/{response.get('total', 5)}")
+            print(f"   Score: {response.get('score', 0)}/{response.get('total', num_questions)}")
             print(f"   Passed: {response.get('passed', False)}")
             print(f"   Message: {response.get('message', '')}")
         
         return success, response
 
-    def test_submit_quiz_fail(self, skill):
-        """Test submitting quiz with failing answers (2/5 correct)"""
+    def test_submit_quiz_fail(self, skill, questions):
+        """Test submitting quiz with failing answers"""
+        # Create answers that will fail (all wrong)
+        num_questions = len(questions)
+        answers = [0] * num_questions  # All wrong answers (index 0)
+        
         quiz_data = {
             "skill": skill,
-            "answers": [1, 1, 0, 0, 0],  # Only 2 correct answers
+            "answers": answers,
             "language": "telugu"
         }
         
@@ -226,7 +233,7 @@ class WorkBridgeAPITester:
         )
         
         if success:
-            print(f"   Score: {response.get('score', 0)}/{response.get('total', 5)}")
+            print(f"   Score: {response.get('score', 0)}/{response.get('total', num_questions)}")
             print(f"   Passed: {response.get('passed', False)}")
             print(f"   Message: {response.get('message', '')}")
         
