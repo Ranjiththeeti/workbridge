@@ -367,7 +367,7 @@ async def submit_quiz(
         if i < len(submission.answers) and submission.answers[i] == question["correct_answer"]:
             score += 1
     
-    passed = score >= 3  # Need at least 3/5 to pass
+    passed = score >= len(questions) // 2 + 1  # Need more than half correct to pass
     
     # Create quiz attempt
     attempt = QuizAttempt(
