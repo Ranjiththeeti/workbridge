@@ -243,9 +243,20 @@ const AuthPage = () => {
           password: formData.password
         });
         
-        // Get user profile after login
-        const profileResponse = await apiCall('get', '/auth/profile');
-        login(response.data.access_token, profileResponse.data);
+@api_router.post("/auth/profile")
+async def get_user_profile(current_user: User = Depends(get_current_user)):
+    if current_user.user_type == UserType.WORKER:
+        worker = await db.workers.find_one({"user_id": current_user.id})
+        if worker:
+            return {**Worker(**worker).dict(), "user": current_user.dict()}
+        else:
+            return {"user": current_user.dict(), "worker_profile": None}
+    else:
+        customer = await db.customers.find_one({"user_id": current_user.id})
+        if customer:
+            return {**Customer(**customer).dict(), "user": current_user.dict()}
+        else:
+            return {"user": current_user.dict(), "customer_profile": None}
         
         toast({
           title: "Success!",
