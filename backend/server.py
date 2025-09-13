@@ -167,10 +167,9 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
 
 # Initialize quiz questions
 async def init_quiz_questions():
-    existing_count = await db.quiz_questions.count_documents({})
-    if existing_count > 0:
-        return
-        
+    # Clear existing questions to ensure fresh data
+    await db.quiz_questions.delete_many({})
+    
     quiz_questions = [
         # Painting questions
         QuizQuestion(
