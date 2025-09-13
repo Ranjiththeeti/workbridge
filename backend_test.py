@@ -151,7 +151,7 @@ class WorkBridgeAPITester:
         return success, response
 
     def test_get_quiz_english(self, skill):
-        """Test getting quiz questions in English"""
+        """Test getting quiz questions in English - CRITICAL FIX VERIFICATION"""
         success, response = self.run_test(
             f"Get Quiz ({skill}) - English",
             "GET",
@@ -161,7 +161,15 @@ class WorkBridgeAPITester:
         
         if success and 'questions' in response:
             questions = response['questions']
-            print(f"   Questions count: {len(questions)}")
+            question_count = len(questions)
+            print(f"   Questions count: {question_count}")
+            
+            # CRITICAL CHECK: Should have exactly 5 questions per skill
+            if question_count == 5:
+                print(f"   ✅ CRITICAL FIX VERIFIED: {skill} has exactly 5 questions (was 2 before)")
+            else:
+                print(f"   ❌ CRITICAL FIX FAILED: {skill} has {question_count} questions, expected 5")
+            
             if questions:
                 print(f"   Sample question: {questions[0].get('question', '')[:50]}...")
             return questions
