@@ -1,0 +1,316 @@
+import requests
+import sys
+import json
+from datetime import datetime
+
+class WorkBridgeAPITester:
+    def __init__(self, base_url="https://workbridge-flow.preview.emergentagent.com"):
+        self.base_url = base_url
+        self.api_url = f"{base_url}/api"
+        self.token = None
+        self.user_id = None
+        self.tests_run = 0
+        self.tests_passed = 0
+        self.worker_profile = None
+
+    def run_test(self, name, method, endpoint, expected_status, data=None, headers=None):
+        """Run a single API test"""
+        url = f"{self.api_url}{endpoint}"
+        test_headers = {'Content-Type': 'application/json'}
+        
+        if self.token:
+            test_headers['Authorization'] = f'Bearer {self.token}'
+        
+        if headers:
+            test_headers.update(headers)
+
+        self.tests_run += 1
+        print(f"\n🔍 Testing {name}...")
+        print(f"   URL: {url}")
+        
+        try:
+            if method == 'GET':
+                response = requests.get(url, headers=test_headers)
+            elif method == 'POST':
+                response = requests.post(url, json=data, headers=test_headers)
+            elif method == 'PUT':
+                response = requests.put(url, json=data, headers=test_headers)
+
+            success = response.status_code == expected_status
+            if success:
+                self.tests_passed += 1
+                print(f"✅ Passed - Status: {response.status_code}")
+                try:
+                    response_data = response.json()
+                    if isinstance(response_data, dict) and len(str(response_data)) < 500:
+                        print(f"   Response: {response_data}")
+                    return True, response_data
+                except:
+                    return True, {}
+            else:
+                print(f"❌ Failed - Expected {expected_status}, got {response.status_code}")
+                try:
+                    error_data = response.json()
+                    print(f"   Error: {error_data}")
+                except:
+                    print(f"   Error: {response.text}")
+                return False, {}
+
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            return False, {}
+
+    def test_root_endpoint(self):
+        """Test root API endpoint"""
+        return self.run_test("Root API Endpoint", "GET", "/", 200)
+
+    def test_get_skills(self):
+        """Test getting available skills"""
+        success, response = self.run_test("Get Skills", "GET", "/skills", 200)
+        if success and 'skills' in response:
+            print(f"   Available skills: {response['skills']}")
+            return response['skills']
+        return []
+
+    def test_worker_registration(self):
+        """Test worker registration"""
+        timestamp = datetime.now().strftime('%H%M%S')
+        test_data = {
+            "name": f"Test Worker {timestamp}",
+            "email": f"worker{timestamp}@test.com",
+            "phone": f"555{timestamp}",
+            "password": "TestPass123!",
+            "user_type": "worker"
+        }
+        
+        success, response = self.run_test(
+            "Worker Registration",
+            "POST",
+            "/auth/register",
+            200,
+            data=test_data
+        )
+        
+        if success and 'access_token' in response:
+            self.token = response['access_token']
+            print(f"   Token received: {self.token[:20]}...")
+            return test_data
+        return None
+
+    def test_worker_login(self, email, password):
+        """Test worker login"""
+        login_data = {
+            "email": email,
+            "password": password
+        }
+        
+        success, response = self.run_test(
+            "Worker Login",
+            "POST",
+            "/auth/login",
+            200,
+            data=login_data
+        )
+        
+        if success and 'access_token' in response:
+            self.token = response['access_token']
+            print(f"   Login successful, token: {self.token[:20]}...")
+            return True
+        return False
+
+    def test_create_worker_profile(self, skills):
+        """Test creating worker profile"""
+        profile_data = {
+            "skills": skills[:3]  # Select first 3 skills
+        }
+        
+        success, response = self.run_test(
+            "Create Worker Profile",
+            "POST",
+            "/worker/profile",
+            200,
+            data=profile_data
+        )
+        
+        return success
+
+    def test_get_worker_profile(self):
+        """Test getting worker profile"""
+        success, response = self.run_test(
+            "Get Worker Profile",
+            "GET",
+            "/worker/profile",
+            200
+        )
+        
+        if success:
+            self.worker_profile = response
+            print(f"   Worker skills: {response.get('skills', [])}")
+            print(f"   Verified skills: {response.get('verified_skills', [])}")
+        
+        return success, response
+
+    def test_get_quiz_english(self, skill):
+        """Test getting quiz questions in English"""
+        success, response = self.run_test(
+            f"Get Quiz ({skill}) - English",
+            "GET",
+            f"/quiz/{skill}?language=english",
+            200
+        )
+        
+        if success and 'questions' in response:
+            questions = response['questions']
+            print(f"   Questions count: {len(questions)}")
+            if questions:
+                print(f"   Sample question: {questions[0].get('question', '')[:50]}...")
+            return questions
+        return []
+
+    def test_get_quiz_telugu(self, skill):
+        """Test getting quiz questions in Telugu"""
+        success, response = self.run_test(
+            f"Get Quiz ({skill}) - Telugu",
+            "GET",
+            f"/quiz/{skill}?language=telugu",
+            200
+        )
+        
+        if success and 'questions' in response:
+            questions = response['questions']
+            print(f"   Questions count: {len(questions)}")
+            if questions:
+                print(f"   Sample Telugu question: {questions[0].get('question', '')[:50]}...")
+            return questions
+        return []
+
+    def test_submit_quiz_pass(self, skill):
+        """Test submitting quiz with passing answers (3/5 correct)"""
+        # Get correct answers by analyzing the quiz structure
+        # For testing, we'll submit answers that should pass
+        quiz_data = {
+            "skill": skill,
+            "answers": [1, 1, 1, 0, 0],  # First 3 correct (index 1), last 2 wrong
+            "language": "english"
+        }
+        
+        success, response = self.run_test(
+            f"Submit Quiz ({skill}) - Pass",
+            "POST",
+            "/quiz/submit",
+            200,
+            data=quiz_data
+        )
+        
+        if success:
+            print(f"   Score: {response.get('score', 0)}/{response.get('total', 5)}")
+            print(f"   Passed: {response.get('passed', False)}")
+            print(f"   Message: {response.get('message', '')}")
+        
+        return success, response
+
+    def test_submit_quiz_fail(self, skill):
+        """Test submitting quiz with failing answers (2/5 correct)"""
+        quiz_data = {
+            "skill": skill,
+            "answers": [1, 1, 0, 0, 0],  # Only 2 correct answers
+            "language": "telugu"
+        }
+        
+        success, response = self.run_test(
+            f"Submit Quiz ({skill}) - Fail",
+            "POST",
+            "/quiz/submit",
+            200,
+            data=quiz_data
+        )
+        
+        if success:
+            print(f"   Score: {response.get('score', 0)}/{response.get('total', 5)}")
+            print(f"   Passed: {response.get('passed', False)}")
+            print(f"   Message: {response.get('message', '')}")
+        
+        return success, response
+
+    def test_invalid_endpoints(self):
+        """Test invalid endpoints and error handling"""
+        print(f"\n🔍 Testing Invalid Endpoints...")
+        
+        # Test invalid skill
+        self.run_test("Invalid Skill Quiz", "GET", "/quiz/invalid_skill", 422)
+        
+        # Test unauthorized access
+        temp_token = self.token
+        self.token = None
+        self.run_test("Unauthorized Profile Access", "GET", "/worker/profile", 403)
+        self.token = temp_token
+
+def main():
+    print("🚀 Starting WorkBridge API Testing...")
+    print("=" * 60)
+    
+    tester = WorkBridgeAPITester()
+    
+    # Test 1: Root endpoint
+    tester.test_root_endpoint()
+    
+    # Test 2: Get available skills
+    skills = tester.test_get_skills()
+    if not skills:
+        print("❌ No skills available, stopping tests")
+        return 1
+    
+    # Test 3: Worker registration
+    worker_data = tester.test_worker_registration()
+    if not worker_data:
+        print("❌ Worker registration failed, stopping tests")
+        return 1
+    
+    # Test 4: Create worker profile
+    if not tester.test_create_worker_profile(skills):
+        print("❌ Worker profile creation failed, stopping tests")
+        return 1
+    
+    # Test 5: Get worker profile
+    success, profile = tester.test_get_worker_profile()
+    if not success:
+        print("❌ Get worker profile failed, stopping tests")
+        return 1
+    
+    # Test 6: Quiz functionality
+    test_skill = profile.get('skills', [])[0] if profile.get('skills') else skills[0]
+    
+    # Test quiz in both languages
+    english_questions = tester.test_get_quiz_english(test_skill)
+    telugu_questions = tester.test_get_quiz_telugu(test_skill)
+    
+    if not english_questions or not telugu_questions:
+        print("❌ Quiz questions not available, stopping quiz tests")
+    else:
+        # Test quiz submission - pass
+        tester.test_submit_quiz_pass(test_skill)
+        
+        # Test quiz submission - fail
+        tester.test_submit_quiz_fail(test_skill)
+    
+    # Test 7: Error handling
+    tester.test_invalid_endpoints()
+    
+    # Test 8: Login with created user
+    tester.token = None  # Clear token to test login
+    tester.test_worker_login(worker_data['email'], worker_data['password'])
+    
+    # Final results
+    print("\n" + "=" * 60)
+    print(f"📊 Test Results: {tester.tests_passed}/{tester.tests_run} tests passed")
+    
+    if tester.tests_passed == tester.tests_run:
+        print("🎉 All tests passed! Backend API is working correctly.")
+        return 0
+    else:
+        failed_tests = tester.tests_run - tester.tests_passed
+        print(f"⚠️  {failed_tests} test(s) failed. Check the issues above.")
+        return 1
+
+if __name__ == "__main__":
+    sys.exit(main())
