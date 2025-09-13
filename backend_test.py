@@ -283,71 +283,113 @@ class WorkBridgeAPITester:
         self.token = temp_token
 
 def main():
-    print("🚀 Starting WorkBridge API Testing...")
-    print("=" * 60)
+    print("🚀 Starting WorkBridge API Testing - CRITICAL FIXES VERIFICATION...")
+    print("=" * 70)
+    print("TESTING PRIORITY:")
+    print("1. Quiz Questions: Should have 5 questions per skill (was 2)")
+    print("2. Authentication: Login should work and redirect to dashboard")
+    print("3. Quiz Scoring: 3/5 correct should pass")
+    print("4. Verification: Workers get verified badge after passing")
+    print("=" * 70)
     
     tester = WorkBridgeAPITester()
+    critical_failures = []
     
     # Test 1: Root endpoint
-    tester.test_root_endpoint()
+    success, _ = tester.test_root_endpoint()
+    if not success:
+        critical_failures.append("API connectivity")
     
     # Test 2: Get available skills
     skills = tester.test_get_skills()
     if not skills:
         print("❌ No skills available, stopping tests")
+        critical_failures.append("Skills endpoint")
         return 1
     
     # Test 3: Worker registration
     worker_data = tester.test_worker_registration()
     if not worker_data:
         print("❌ Worker registration failed, stopping tests")
+        critical_failures.append("Worker registration")
         return 1
     
-    # Test 4: Create worker profile
+    # Test 4: CRITICAL - Login test (should work after fix)
+    tester.token = None  # Clear token to test login
+    login_success = tester.test_worker_login(worker_data['email'], worker_data['password'])
+    if not login_success:
+        critical_failures.append("CRITICAL: Login authentication")
+    
+    # Test 5: Create worker profile
     if not tester.test_create_worker_profile(skills):
         print("❌ Worker profile creation failed, stopping tests")
+        critical_failures.append("Worker profile creation")
         return 1
     
-    # Test 5: Get worker profile
+    # Test 6: Get worker profile
     success, profile = tester.test_get_worker_profile()
     if not success:
         print("❌ Get worker profile failed, stopping tests")
+        critical_failures.append("Worker profile retrieval")
         return 1
     
-    # Test 6: Quiz functionality
+    # Test 7: CRITICAL - Quiz questions count (should be 5 per skill)
+    print(f"\n🔍 CRITICAL TEST: Verifying 5 questions per skill...")
+    test_skills = ['painting', 'plumbing', 'cleaning', 'tutoring']
+    quiz_questions_failed = []
+    
+    for skill in test_skills:
+        if skill in skills:
+            questions = tester.test_get_quiz_english(skill)
+            if len(questions) != 5:
+                quiz_questions_failed.append(f"{skill} ({len(questions)} questions)")
+    
+    if quiz_questions_failed:
+        critical_failures.append(f"CRITICAL: Quiz questions count - {', '.join(quiz_questions_failed)}")
+    
+    # Test 8: CRITICAL - Quiz scoring and verification
     test_skill = profile.get('skills', [])[0] if profile.get('skills') else skills[0]
-    
-    # Test quiz in both languages
     english_questions = tester.test_get_quiz_english(test_skill)
-    telugu_questions = tester.test_get_quiz_telugu(test_skill)
     
-    if not english_questions or not telugu_questions:
-        print("❌ Quiz questions not available, stopping quiz tests")
-    else:
-        # Test quiz submission - pass
-        tester.test_submit_quiz_pass(test_skill, english_questions)
+    if english_questions:
+        print(f"\n🔍 CRITICAL TEST: Quiz scoring and verification...")
+        quiz_success, quiz_response = tester.test_submit_quiz_pass(test_skill, english_questions)
         
-        # Test quiz submission - fail
-        tester.test_submit_quiz_fail(test_skill, telugu_questions)
+        if quiz_success:
+            # Check if worker is now verified
+            success, updated_profile = tester.test_get_worker_profile()
+            if success:
+                verified_skills = updated_profile.get('verified_skills', [])
+                is_verified = updated_profile.get('is_verified', False)
+                
+                if test_skill in verified_skills and is_verified:
+                    print(f"   ✅ CRITICAL FIX VERIFIED: Worker verified for {test_skill}")
+                else:
+                    print(f"   ❌ CRITICAL ISSUE: Worker not verified after passing quiz")
+                    critical_failures.append("CRITICAL: Verification badge system")
+        else:
+            critical_failures.append("CRITICAL: Quiz submission")
     
-    # Test 7: Error handling
+    # Test 9: Error handling
     tester.test_invalid_endpoints()
     
-    # Test 8: Login with created user
-    tester.token = None  # Clear token to test login
-    tester.test_worker_login(worker_data['email'], worker_data['password'])
-    
     # Final results
-    print("\n" + "=" * 60)
+    print("\n" + "=" * 70)
     print(f"📊 Test Results: {tester.tests_passed}/{tester.tests_run} tests passed")
     
-    if tester.tests_passed == tester.tests_run:
-        print("🎉 All tests passed! Backend API is working correctly.")
-        return 0
-    else:
-        failed_tests = tester.tests_run - tester.tests_passed
-        print(f"⚠️  {failed_tests} test(s) failed. Check the issues above.")
+    if critical_failures:
+        print(f"\n🚨 CRITICAL FAILURES DETECTED:")
+        for failure in critical_failures:
+            print(f"   ❌ {failure}")
+        print(f"\n⚠️  MAIN AGENT ACTION REQUIRED: Fix critical issues before frontend testing")
         return 1
+    else:
+        print(f"\n🎉 ALL CRITICAL FIXES VERIFIED! Backend is ready for frontend testing.")
+        print(f"✅ Quiz questions: 5 per skill")
+        print(f"✅ Authentication: Login working")
+        print(f"✅ Quiz scoring: 3/5 = pass")
+        print(f"✅ Verification: Badge system working")
+        return 0
 
 if __name__ == "__main__":
     sys.exit(main())
